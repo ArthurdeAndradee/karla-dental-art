@@ -1,73 +1,95 @@
-# Welcome to your Lovable project
+# Karla Dental Art
 
-## Project info
+Site institucional da **Dra. Karla Amaral**, desenvolvido com foco em apresentação profissional, conversão de pacientes e experiência visual moderna.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Visão geral
 
-## How can I edit this code?
+Este projeto é um website institucional para clínica/consultório odontológico, com layout elegante, responsivo e seções voltadas para autoridade profissional, apresentação de especialidades, contato e conversão via WhatsApp.
 
-There are several ways of editing your application.
+## Tecnologias utilizadas
 
-**Use Lovable**
+- **React**
+- **TypeScript**
+- **Vite**
+- **Tailwind CSS**
+- **Framer Motion**
+- **Lucide React**
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## Funcionalidades
 
-Changes made via Lovable will be committed automatically to this repo.
+- Hero section com destaque visual
+- Seção “Sobre” da Dra. Karla Amaral
+- Cards de credenciais e especialidades
+- Layout responsivo para desktop e mobile
+- Animações suaves com Framer Motion
+- Botões de ação para agendamento e contato
+- Estrutura preparada para expansão com novas seções
 
-**Use your preferred IDE**
+## Estrutura do projeto
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+```bash
+src/
+  assets/          # imagens e arquivos visuais
+  components/      # componentes reutilizáveis e seções da página
+  pages/           # páginas da aplicação, se houver
+  App.tsx          # composição principal da interface
+  main.tsx         # ponto de entrada da aplicação
+```
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+## Como rodar o projeto
 
-Follow these steps:
+### 1. Clone o repositório
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+```bash
+git clone <url-do-repositorio>
+```
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+### 2. Acesse a pasta do projeto
 
-# Step 3: Install the necessary dependencies.
-npm i
+```bash
+cd karla-dental-art
+```
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+### 3. Instale as dependências
+
+```bash
+npm install
+```
+
+### 4. Rode o projeto em ambiente de desenvolvimento
+
+```bash
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+### 5. Gere a versão de produção
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```bash
+npm run build
+```
 
-**Use GitHub Codespaces**
+### 6. Visualize a build localmente
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+```bash
+npm run preview
+```
 
-## What technologies are used for this project?
+## Personalização
 
-This project is built with:
+Para adaptar o projeto, você pode alterar:
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+- **Imagens** em `src/assets`
+- **Textos e seções** em `src/components`
+- **Cores, fontes e espaçamentos** via Tailwind/CSS do projeto
+- **Links de WhatsApp, redes sociais e contato** diretamente nos componentes
 
-## How can I deploy this project?
+## Seções principais esperadas
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+- Início / Hero
+- Sobre
+- Especialidades
+- Diferenciais
+- Depoimentos
+- Contato
 
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+##
