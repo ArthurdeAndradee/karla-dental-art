@@ -9,20 +9,20 @@ import {
 
 const faqs = [
   {
-    q: "Aceita convênios?",
-    a: "Atendemos diversos convênios odontológicos. Entre em contato para verificar se o seu plano é aceito.",
+    q: "O atendimento é apenas particular ou aceita convênios?",
+    a: "Particular e convênios.",
   },
   {
-    q: "A consulta tem retorno?",
+    q: "A consulta odontológia da direito a retorno?",
     a: "Sim, oferecemos retorno para acompanhamento de todos os tratamentos realizados.",
   },
   {
-    q: "Como funciona o acompanhamento?",
-    a: "Após a avaliação inicial, elaboramos um plano de tratamento personalizado com acompanhamento contínuo para garantir os melhores resultados.",
+    q: "Como é feito o acompanhamento pós tratamento?",
+    a: "Após a alta do paciente, o acompanhamento será de forma regular para monitoramento e manutenção dos resultados.",
   },
   {
-    q: "Quais tratamentos são oferecidos?",
-    a: "Oferecemos Ortodontia, DTM/Dor Orofacial, Odontologia do Sono, Odontopediatria, Clínica Geral/Dentística e Ortopedia Funcional dos Maxilares.",
+    q: "Quais convênios são aceitos?",
+    a: "Uniodonto e Geap.",
   },
 ];
 
@@ -39,7 +39,9 @@ const FaqSection = () => {
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
-          <span className="text-sm font-medium tracking-widest uppercase text-gold">FAQ</span>
+          <span className="text-sm font-medium tracking-widest uppercase text-gold">
+            FAQ
+          </span>
           <h2 className="font-heading text-3xl md:text-4xl lg:text-5xl font-semibold text-foreground mt-3">
             Perguntas Frequentes
           </h2>

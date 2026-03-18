@@ -24,11 +24,16 @@ const Header = () => {
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        scrolled ? "bg-background/95 backdrop-blur-md shadow-elegant py-3" : "bg-transparent py-5"
+        scrolled
+          ? "bg-background/95 backdrop-blur-md shadow-elegant py-3"
+          : "bg-transparent py-5"
       }`}
     >
       <div className="container mx-auto flex items-center justify-between px-6">
-        <a href="#inicio" className="font-heading text-2xl font-semibold tracking-wide text-foreground">
+        <a
+          href="#inicio"
+          className="font-heading text-2xl font-semibold tracking-wide text-foreground"
+        >
           Dra. Karla <span className="text-gradient-gold">Amaral</span>
         </a>
 
@@ -44,7 +49,7 @@ const Header = () => {
             </a>
           ))}
           <a
-            href="https://wa.me/5582999999999"
+            href="https://wa.me/+5582987238808"
             target="_blank"
             rel="noopener noreferrer"
             className="bg-primary text-primary-foreground px-6 py-2.5 rounded-full text-sm font-medium hover:bg-accent transition-colors duration-300"
