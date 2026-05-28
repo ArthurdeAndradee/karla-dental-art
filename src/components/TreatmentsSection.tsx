@@ -1,6 +1,12 @@
 import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import { Smile, Brain, Moon, Baby, Sparkles, Bone } from "lucide-react";
+import ortodontiaImg from "@/assets/Ortodontia.png";
+import dtmImg from "@/assets/Dtm.png";
+import sonoImg from "@/assets/Odontologia do sono.png";
+import odontopediatriaImg from "@/assets/OdontoPediatria.png";
+import clinicaGeralImg from "@/assets/Clinica geral.png";
+import ortopediaImg from "@/assets/Ortopedia Funcional dos maxilares.png";
 import {
   Accordion,
   AccordionContent,
@@ -11,39 +17,58 @@ import {
 const treatments = [
   {
     icon: Smile,
-    title: "Ortodontia",
-    description:
-      "Alinhamento dentário e correção da mordida com técnicas modernas e eficazes.",
+    title: "Ortodontia / Ortopedia Funcional dos Maxilares",
+    image: ortodontiaImg,
+    imageAlt: "Tratamento de ortodontia",
+    description: `A Ortodontia e Ortopedia Funcional dos Maxilares, através de aparelhos móveis e fixos, tratam problemas relacionados ao crescimento e desenvolvimento da face, dos arcos dentários e da oclusão.
+
+Proporcionando dentes alinhados, oclusão funcional e um belo sorriso.
+
+Os Aparelhos Ortodônticos Invisíveis, são imperceptíveis e confortáveis. Tratam problemas relacionados ao crescimento e proporcionando um belo sorriso.`,
   },
   {
     icon: Brain,
     title: "DTM / Dor Orofacial",
-    description:
-      "Disfunção temporomandibular e dor orofacial estão ligadas a uma área específica da odontologia que trata dores e disfunções na região da face e dos maxilares. O paciente pode apresentar dores ou desconfortos na face, têmporas, mandíbula ou ao redor do ouvido, além de estalos, ruídos ou travamentos na mandíbula ao abrir e fechar a boca. Também podem ocorrer dor ao mastigar, falar ou bocejar, dores de cabeça frequentes, dor ou pressão nos dentes sem causa aparente, zumbido nos ouvidos, sensação de ouvido cheio ou tontura, tensões e dores nos músculos do pescoço e ombros, que podem estar relacionadas ao bruxismo da vigília ou do sono. O tratamento proporciona um impacto importante na melhoria da qualidade de vida.",
+    image: dtmImg,
+    imageAlt: "Tratamento de DTM e dor orofacial",
+    description: `Disfunção Temporomandibular/ Dor Orofacial: Estão ligados a uma área específica da odontologia que trata de dores e disfunções na região da face e dos maxilares.
+O paciente pode apresentar dores ou desconfortos na face, têmporas, mandíbula ou ao redor do ouvido. Estalos, ruídos ou travamentos na mandíbula ao abrir/fechar a boca. Dor ao mastigar, falar ou bocejar, dores de cabeça frequente (muitas vezes confundidas com enxaqueca ou sinusite).
+
+Dor ou pressão nos dentes sem causa aparente, zumbido nos ouvidos, sensação de ouvido cheio ou tontura, tensões e dores no músculos do pescoço e ombos. Que podem estar relacionadas ao Bruxismo da Vigília ou do Sono.
+
+O tratamento irá proporcionar um impacto importante na melhoria da qualidade de vida.`,
   },
   {
     icon: Moon,
     title: "Odontologia do Sono",
+    image: sonoImg,
+    imageAlt: "Tratamento de odontologia do sono",
     description:
       "A odontologia do sono é uma área da odontologia que atua na prevenção, diagnóstico e tratamento de distúrbios do sono que têm relação direta com a saúde bucal, os maxilares e a respiração. O principal foco está relacionado a problemas como ronco, apneia obstrutiva do sono, bruxismo do sono e alterações de mordida ou posicionamento da mandíbula que influenciam na respiração. A melhora da qualidade do sono proporciona mais energia e disposição durante o dia, combatendo a sonolência excessiva, além de proteger os dentes e a articulação temporomandibular (ATM) contra desgastes e dores, contribuindo para a saúde geral.",
   },
   {
     icon: Baby,
     title: "Odontopediatria",
+    image: odontopediatriaImg,
+    imageAlt: "Atendimento odontopediátrico",
     description:
       "Cuidado com a saúde bucal de bebês, crianças e adolescentes, acompanhando o desenvolvimento dos dentes de leite e permanentes.",
   },
   {
     icon: Sparkles,
     title: "Clínica Geral / Dentística",
+    image: clinicaGeralImg,
+    imageAlt: "Tratamento de clínica geral e dentística",
     description:
       "Especialidades que cuidam de forma ampla, incluindo avaliação, diagnóstico e tratamento da saúde bucal. Foco na estética, restaurações, clareamento dental, desenvolvendo forma, função e beleza do sorriso.",
   },
   {
-    icon: Bone,
-    title: "Ortopedia Funcional dos maxilares",
+    icon: Sparkles,
+    title: "Ortodontia Estética",
+    image: ortopediaImg,
+    imageAlt: "Tratamento de ortopedia funcional dos maxilares",
     description:
-      "A ortodontia e ortopedia funcional dos maxilares, por meio de aparelhos móveis e fixos, tratam problemas relacionados ao crescimento e desenvolvimento da face, dos arcos dentários e da oclusão, proporcionando dentes alinhados, oclusão funcional e um belo sorriso. Os aparelhos ortodônticos invisíveis são imperceptíveis e confortáveis, ajudando no tratamento e na harmonização do sorriso.",
+      "Os Aparelhos Ortodônticos Invisíveis, são imperceptíveis e confortáveis. Tratam problemas relacionados ao crescimento e proporcionando um belo sorriso.",
   },
 ];
 
@@ -69,8 +94,7 @@ const TreatmentsSection = () => {
           <p className="text-muted-foreground mt-4 max-w-2xl mx-auto">
             Nosso tratamento clínico odontológico é realizado com dedicação e
             excelência, garantindo o melhor cuidado para a sua saúde bucal.
-            Contamos com uma equipe de profissionais qualificados e utilizamos
-            tecnologia de ponta para proporcionar conforto e resultados
+            Utilizo tecnologia de ponta para proporcionar conforto e resultados
             eficazes. Agende sua consulta e sorria com mais confiança!
           </p>
         </motion.div>
@@ -89,9 +113,19 @@ const TreatmentsSection = () => {
             >
               <AccordionItem
                 value={`treatment-${i}`}
-                className="group rounded-2xl border-0 bg-background px-8 py-6 shadow-card transition-all duration-500 hover:-translate-y-1 hover:shadow-elegant"
+                className="group overflow-hidden rounded-2xl border-0 bg-background shadow-card transition-all duration-500 hover:-translate-y-1 hover:shadow-elegant"
               >
-                <AccordionTrigger className="py-0 hover:no-underline">
+                <div className="relative h-64 overflow-hidden bg-gradient-to-br from-cream via-background to-gold-light/40 p-1">
+                  <img
+                    src={t.image}
+                    alt={t.imageAlt}
+                    className="h-full w-full object-contain scale-110 transition-transform duration-700 group-hover:scale-[1.14]"
+                    loading="lazy"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-foreground/5 via-transparent to-transparent" />
+                </div>
+
+                <AccordionTrigger className="px-8 py-6 hover:no-underline">
                   <div className="flex w-full items-start gap-4 text-left">
                     <div className="w-14 h-14 rounded-xl bg-gold-light flex items-center justify-center shrink-0 group-data-[state=open]:bg-gold group-hover:bg-gold transition-colors duration-300">
                       <t.icon
@@ -110,7 +144,7 @@ const TreatmentsSection = () => {
                   </div>
                 </AccordionTrigger>
 
-                <AccordionContent className="pt-5">
+                <AccordionContent className="px-8 pb-6 pt-0">
                   <p className="text-muted-foreground text-sm leading-relaxed">
                     {t.description}
                   </p>

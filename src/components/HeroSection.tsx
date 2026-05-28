@@ -62,6 +62,12 @@ const HeroSection = () => {
                 className="w-full h-[500px] lg:h-[620px] object-cover object-[center_8%]"
                 loading="eager"
               />
+              <img
+                src="/favicon.png"
+                alt=""
+                aria-hidden="true"
+                className="absolute bottom-5 right-5 w-20 md:w-24 lg:w-28 opacity-60 pointer-events-none"
+              />
               <div className="absolute inset-0 bg-gradient-to-t from-foreground/10 via-transparent to-transparent pointer-events-none" />
             </div>
             {/* Floating badge */}
