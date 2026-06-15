@@ -6,7 +6,7 @@ import aboutImg from "@/assets/AboutDraKarla.jpeg";
 const credentials = [
   { icon: GraduationCap, text: "Doutora em Clínicas Odontológicas (DTM/DOF)" },
   { icon: GraduationCap, text: "Mestre em Saúde da Criança" },
-  { icon: Award, text: "Especialista em Ortodontia" },
+  { icon: Award, text: "Especialista em Ortodontia e DTM/DOF" },
   { icon: Award, text: "Especialista em Odontologia do Sono" },
   { icon: Globe, text: "Training at Marc Institute – Miami" },
   {
@@ -106,8 +106,7 @@ const AboutSection = () => {
                     <p>
                       São 30 anos de formada pela UFAL (Universidade Federal de
                       Alagoas). Segui para especialização em Ortodontia e
-                      Ortopedia Funcional dos Maxilares, em Recife. Logo em
-                      seguida, fui aprovada no primeiro concurso que prestei e
+                      Ortopedia Funcional dos Maxilares, em Recife. Logo após, fui aprovada no primeiro concurso que prestei e
                       assumi o cargo de cirurgiã-dentista na Prefeitura de
                       Maceió.
                     </p>

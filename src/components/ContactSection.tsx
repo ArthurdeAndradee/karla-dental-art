@@ -43,6 +43,8 @@ const ContactSection = () => {
                   Edf. Empresarial Le Monde
                   <br />
                   Jatiúca – Maceió / AL
+                  <br />
+                  Sala 901
                 </p>
               </div>
             </div>

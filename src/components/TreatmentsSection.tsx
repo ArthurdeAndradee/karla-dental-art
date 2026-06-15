@@ -27,6 +27,14 @@ Proporcionando dentes alinhados, oclusão funcional e um belo sorriso.
 Os Aparelhos Ortodônticos Invisíveis, são imperceptíveis e confortáveis. Tratam problemas relacionados ao crescimento e proporcionando um belo sorriso.`,
   },
   {
+    icon: Sparkles,
+    title: "Ortodontia Estética",
+    image: ortopediaImg,
+    imageAlt: "Tratamento de ortopedia funcional dos maxilares",
+    description:
+      "Os Aparelhos Ortodônticos Invisíveis, são imperceptíveis e confortáveis. Tratam problemas relacionados ao crescimento e proporcionando um belo sorriso.",
+  },
+  {
     icon: Brain,
     title: "DTM / Dor Orofacial",
     image: dtmImg,
@@ -61,14 +69,6 @@ O tratamento irá proporcionar um impacto importante na melhoria da qualidade de
     imageAlt: "Tratamento de clínica geral e dentística",
     description:
       "Especialidades que cuidam de forma ampla, incluindo avaliação, diagnóstico e tratamento da saúde bucal. Foco na estética, restaurações, clareamento dental, desenvolvendo forma, função e beleza do sorriso.",
-  },
-  {
-    icon: Sparkles,
-    title: "Ortodontia Estética",
-    image: ortopediaImg,
-    imageAlt: "Tratamento de ortopedia funcional dos maxilares",
-    description:
-      "Os Aparelhos Ortodônticos Invisíveis, são imperceptíveis e confortáveis. Tratam problemas relacionados ao crescimento e proporcionando um belo sorriso.",
   },
 ];
 

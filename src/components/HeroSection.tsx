@@ -25,9 +25,8 @@ const HeroSection = () => {
             </div>
 
             <h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-semibold leading-tight text-foreground">
-              Cuidado especializado para seu{" "}
-              <span className="text-gradient-gold">sorriso</span> e sua
-              qualidade de vida
+              <span className="text-gradient-gold">Excelência</span> no
+              cuidado, precisão nos resultados
             </h1>
 
             <p className="text-lg text-muted-foreground max-w-lg leading-relaxed">
