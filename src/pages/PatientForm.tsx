@@ -135,6 +135,20 @@ const getFormValidationError = (
   return null;
 };
 
+const formatBirthDate = (value: string) => {
+  const digits = value.replace(/\D/g, "").slice(0, 8);
+
+  if (digits.length <= 2) {
+    return digits;
+  }
+
+  if (digits.length <= 4) {
+    return `${digits.slice(0, 2)}/${digits.slice(2)}`;
+  }
+
+  return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+};
+
 const sanitizeFilePart = (value: string) =>
   value
     .normalize("NFD")
@@ -486,7 +500,7 @@ const PatientForm = () => {
               <Input label="Email" required type="email" placeholder="Digite seu melhor email" value={form.email} onChange={(value) => updateField("email", value)} />
               <Input label="Profissão" required placeholder="Digite sua profissão" value={form.profissao} onChange={(value) => updateField("profissao", value)} />
               <Input label="Idade" required type="number" placeholder="Digite sua idade" value={form.idade} onChange={(value) => updateField("idade", value)} />
-              <Input label="Data de nascimento" required placeholder="dd/mm/aaaa" value={form.nascimento} onChange={(value) => updateField("nascimento", value)} />
+              <Input label="Data de nascimento" required placeholder="dd/mm/aaaa" value={form.nascimento} onChange={(value) => updateField("nascimento", formatBirthDate(value))} />
               <GenderSelect value={form.sexo} onChange={(value) => updateField("sexo", value)} />
             </FormStep>
           )}
