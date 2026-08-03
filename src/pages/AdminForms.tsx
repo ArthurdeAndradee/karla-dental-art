@@ -7,11 +7,16 @@ import {
 } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+import {
+  generatePatientPdf,
+  type PatientPdfValues,
+} from "@/lib/patientFormPdf";
 
 type PatientFormRecord = {
   id: string;
   created_at: string;
   nome: string;
+  cpf: string | null;
   telefone: string;
   email: string;
   profissao: string;
@@ -26,6 +31,8 @@ type PatientFormRecord = {
   motivo: string;
   indicado_por: string | null;
   historia: string;
+  usa_medicacao: string | null;
+  medicacao_descricao: string | null;
   condicoes: string[];
   dores: Record<string, string>;
   consentimento_lgpd: boolean;
@@ -58,8 +65,10 @@ const AdminForms = () => {
       return forms;
     }
 
-    return forms.filter((form) =>
-      form.nome.toLowerCase().includes(normalizedSearch),
+    return forms.filter(
+      (form) =>
+        form.nome.toLowerCase().includes(normalizedSearch) ||
+        form.cpf?.toLowerCase().includes(normalizedSearch),
     );
   }, [forms, search]);
 
@@ -156,28 +165,26 @@ const AdminForms = () => {
     setSelectedForm(null);
   };
 
-  const handleOpenPdf = async (form: PatientFormRecord) => {
-    if (!supabase || !form.pdf_path) {
+  const handleDownloadPdf = async (form: PatientFormRecord) => {
+    setMessage(null);
+
+    try {
+      const pdfBlob = await generatePatientPdf(getPatientPdfValues(form), form.id);
+      const url = URL.createObjectURL(pdfBlob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = `ficha-${sanitizeFilePart(form.nome)}-${form.id}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (error) {
       setMessage({
         type: "error",
-        text: "Esta ficha não possui PDF anexado.",
+        text: getErrorMessage(error),
       });
-      return;
     }
-
-    const { data, error } = await supabase.storage
-      .from("patient-form-pdfs")
-      .createSignedUrl(form.pdf_path, 60 * 10);
-
-    if (error || !data?.signedUrl) {
-      setMessage({
-        type: "error",
-        text: error?.message ?? "Não foi possível abrir o PDF.",
-      });
-      return;
-    }
-
-    window.open(data.signedUrl, "_blank", "noopener,noreferrer");
   };
 
   const handleDeleteForm = async (form: PatientFormRecord) => {
@@ -195,21 +202,6 @@ const AdminForms = () => {
 
     setDeletingFormId(form.id);
     setMessage(null);
-
-    if (form.pdf_path) {
-      const { error: storageError } = await supabase.storage
-        .from("patient-form-pdfs")
-        .remove([form.pdf_path]);
-
-      if (storageError) {
-        setMessage({
-          type: "error",
-          text: storageError.message,
-        });
-        setDeletingFormId(null);
-        return;
-      }
-    }
 
     const { error } = await supabase
       .from("patient_forms")
@@ -404,7 +396,7 @@ const AdminForms = () => {
               form={selectedForm}
               isDeleting={deletingFormId === selectedForm.id}
               onDelete={handleDeleteForm}
-              onOpenPdf={handleOpenPdf}
+              onDownloadPdf={handleDownloadPdf}
             />
           ) : (
             <p className="text-muted-foreground">
@@ -427,12 +419,12 @@ const FormDetails = ({
   form,
   isDeleting,
   onDelete,
-  onOpenPdf,
+  onDownloadPdf,
 }: {
   form: PatientFormRecord;
   isDeleting: boolean;
   onDelete: (form: PatientFormRecord) => void;
-  onOpenPdf: (form: PatientFormRecord) => void;
+  onDownloadPdf: (form: PatientFormRecord) => void;
 }) => (
   <div>
     <div className="mb-6 flex flex-col gap-4 border-b border-border pb-6 md:flex-row md:items-start md:justify-between">
@@ -448,10 +440,10 @@ const FormDetails = ({
       <div className="flex flex-wrap gap-3">
         <button
           type="button"
-          onClick={() => onOpenPdf(form)}
+          onClick={() => onDownloadPdf(form)}
           className="rounded-xl bg-accent px-5 py-3 font-semibold text-accent-foreground transition-all hover:shadow-elegant"
         >
-          Abrir PDF
+          Baixar PDF
         </button>
         <button
           type="button"
@@ -468,6 +460,7 @@ const FormDetails = ({
       <DetailGroup
         title="Dados pessoais"
         rows={[
+          ["CPF", form.cpf ?? "Não informado"],
           ["Telefone", form.telefone],
           ["Email", form.email],
           ["Profissão", form.profissao],
@@ -494,6 +487,16 @@ const FormDetails = ({
           ["Motivo", form.motivo],
           ["Indicado por", form.indicado_por ?? "Não informado"],
           ["História clínica", form.historia],
+          [
+            "Está tomando alguma medicação?",
+            form.usa_medicacao ?? "Não informado",
+          ],
+          [
+            "Qual medicação?",
+            form.usa_medicacao === "Sim"
+              ? form.medicacao_descricao ?? "Não informado"
+              : "Não se aplica",
+          ],
           [
             "Condições",
             form.condicoes?.length
@@ -555,6 +558,55 @@ const StatusMessage = ({
     {text}
   </div>
 );
+
+const getPatientPdfValues = (form: PatientFormRecord): PatientPdfValues => ({
+  nome: form.nome,
+  cpf: form.cpf,
+  telefone: form.telefone,
+  email: form.email,
+  profissao: form.profissao,
+  idade: form.idade,
+  nascimento: form.nascimento,
+  sexo: form.sexo,
+  endereco: form.endereco,
+  bairro: form.bairro,
+  cep: form.cep,
+  cidade: form.cidade,
+  estado: form.estado,
+  motivo: form.motivo,
+  indicadoPor: form.indicado_por,
+  historia: form.historia,
+  usaMedicacao: form.usa_medicacao,
+  medicacaoDescricao: form.medicacao_descricao,
+  condicoes: form.condicoes ?? [],
+  dores: form.dores ?? {},
+});
+
+const sanitizeFilePart = (value: string) =>
+  value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 48) || "paciente";
+
+const getErrorMessage = (error: unknown) => {
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  if (
+    error &&
+    typeof error === "object" &&
+    "message" in error &&
+    typeof error.message === "string"
+  ) {
+    return error.message;
+  }
+
+  return "Não foi possível gerar o PDF.";
+};
 
 const formatDate = (date: string) =>
   new Intl.DateTimeFormat("pt-BR", {

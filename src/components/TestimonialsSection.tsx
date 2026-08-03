@@ -11,24 +11,13 @@ import {
 
 const testimonials = [
   {
-    name: "Paulo Amaral",
-    date: "",
+    name: "Michelle Lopes",
     avatar: {
       kind: "initial",
-      label: "P",
-      bg: "#c04d2d",
+      label: "M",
+      bg: "#8e44ad",
     },
-    text: "Atendimento humanizado e de altíssima qualidade. Profissional que realmente se importa com o paciente!",
-  },
-  {
-    name: "Larissa de Moraes Amaral",
-
-    avatar: {
-      kind: "initial",
-      label: "L",
-      bg: "#f57c00",
-    },
-    text: "Profissional muito competente e atenciosa. O consultório é um luxo!",
+    text: "Dra. Karla é uma excelente profissional. Estou realizando tratamento para DTM e em poucas sessões já houve uma melhora enorme!",
   },
   {
     name: "Josiane Rodrigues",
@@ -48,7 +37,7 @@ const testimonials = [
       label: "G",
       bg: "#5c6bc0",
     },
-    text: "Conhecer a Dra. Karla foi incrível. Excelente profissional, atenciosa e acolhedora. Me senti muito acolhida e cuidada durante o tratamento.",
+    text: "Só tenho a agradecer a Dra. Karla, uma excelente profissional, atenciosa, uma pessoa maravilhosa. Fiz tratamento de DTM com ela, e foi ótimo.",
   },
   {
     name: "rebecca",
@@ -58,7 +47,7 @@ const testimonials = [
       label: "R",
       bg: "#8d6e63",
     },
-    text: "Profissional excelente, ambiente confortável e aconchegante, atendente simpática e eficiente. Passei meses no tratamento de DTM e fui muito bem atendida.",
+    text: "Atendimento incrível, profissional excelente, ambiente confortável e aconchegante, recepcionista muito simpática e eficiente.",
   },
   {
     name: "Fernanda Maria",
@@ -68,7 +57,25 @@ const testimonials = [
       label: "F",
       bg: "#26a69a",
     },
-    text: "Atendimento acolhedor, uma dedicação sem igual a cada explicação e orientação.",
+    text: "Tem menos de 20 dias que iniciei o tratamento de DTM e já tive uma melhora em relação às dores e no sono.",
+  },
+  {
+    name: "Angelina Cavalcante",
+    avatar: {
+      kind: "initial",
+      label: "A",
+      bg: "#d35400",
+    },
+    text: "Profissionalismo, ética e cuidado fazem parte do dia a dia de Dra. Karla Amaral.",
+  },
+  {
+    name: "Luiz Alberto",
+    avatar: {
+      kind: "initial",
+      label: "L",
+      bg: "#2f80ed",
+    },
+    text: "Ótimo atendimento, profissional competente e educada, explicando com bastante detalhes todo o tratamento necessário.",
   },
 ];
 
@@ -91,6 +98,9 @@ const TestimonialsSection = () => {
           <h2 className="font-heading text-3xl md:text-4xl lg:text-5xl font-semibold text-primary-foreground mt-3">
             Comentários do Google
           </h2>
+          <p className="mt-3 text-sm font-medium text-primary-foreground/75">
+            +85 avaliações 5 estrelas no Google
+          </p>
         </motion.div>
 
         <motion.div

@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { jsPDF } from "jspdf";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+import { generatePatientPdf } from "@/lib/patientFormPdf";
 
 const steps = ["Dados", "Endereço", "Consulta", "Dores"];
 
@@ -28,6 +28,7 @@ const painQuestions = [
 
 const initialForm = {
   nome: "",
+  cpf: "",
   telefone: "",
   email: "",
   profissao: "",
@@ -42,6 +43,8 @@ const initialForm = {
   motivo: "",
   indicadoPor: "",
   historia: "",
+  usaMedicacao: "",
+  medicacaoDescricao: "",
   condicoes: [] as string[],
   dores: painQuestions.reduce<Record<string, string>>((acc, question) => {
     acc[question] = "";
@@ -51,14 +54,13 @@ const initialForm = {
 
 type PatientFormValues = typeof initialForm;
 
-const PDF_BUCKET = "patient-form-pdfs";
-
 const requiredFieldsByStep: Record<
   number,
   Array<{ field: keyof PatientFormValues; label: string }>
 > = {
   0: [
     { field: "nome", label: "Nome" },
+    { field: "cpf", label: "CPF" },
     { field: "telefone", label: "Telefone" },
     { field: "email", label: "Email" },
     { field: "profissao", label: "Profissão" },
@@ -76,6 +78,7 @@ const requiredFieldsByStep: Record<
   2: [
     { field: "motivo", label: "Motivo da consulta" },
     { field: "historia", label: "História clínica" },
+    { field: "usaMedicacao", label: "Uso de medicação" },
   ],
 };
 
@@ -93,6 +96,24 @@ const getStepValidationError = (
     return {
       step,
       message: `Preencha o campo obrigatório: ${missingField.label}.`,
+    };
+  }
+
+  if (step === 0 && form.cpf.replace(/\D/g, "").length !== 11) {
+    return {
+      step,
+      message: "Informe um CPF com 11 dígitos.",
+    };
+  }
+
+  if (
+    step === 2 &&
+    form.usaMedicacao === "Sim" &&
+    form.medicacaoDescricao.trim() === ""
+  ) {
+    return {
+      step,
+      message: "Informe qual medicação está tomando.",
     };
   }
 
@@ -149,6 +170,27 @@ const formatBirthDate = (value: string) => {
   return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
 };
 
+const formatCpf = (value: string) => {
+  const digits = value.replace(/\D/g, "").slice(0, 11);
+
+  if (digits.length <= 3) {
+    return digits;
+  }
+
+  if (digits.length <= 6) {
+    return `${digits.slice(0, 3)}.${digits.slice(3)}`;
+  }
+
+  if (digits.length <= 9) {
+    return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(6)}`;
+  }
+
+  return `${digits.slice(0, 3)}.${digits.slice(3, 6)}.${digits.slice(
+    6,
+    9,
+  )}-${digits.slice(9)}`;
+};
+
 const sanitizeFilePart = (value: string) =>
   value
     .normalize("NFD")
@@ -178,10 +220,10 @@ const getErrorMessage = (error: unknown) => {
 const getPatientFormPayload = (
   form: PatientFormValues,
   formId: string,
-  pdfPath: string,
 ) => ({
   id: formId,
   nome: form.nome,
+  cpf: form.cpf,
   telefone: form.telefone,
   email: form.email,
   profissao: form.profissao,
@@ -196,132 +238,26 @@ const getPatientFormPayload = (
   motivo: form.motivo,
   indicado_por: form.indicadoPor || null,
   historia: form.historia,
+  usa_medicacao: form.usaMedicacao,
+  medicacao_descricao:
+    form.usaMedicacao === "Sim" ? form.medicacaoDescricao : null,
   condicoes: form.condicoes,
   dores: form.dores,
   consentimento_lgpd: true,
   consentimento_lgpd_em: new Date().toISOString(),
-  pdf_path: pdfPath,
+  pdf_path: null,
 });
 
-const loadImageAsDataUrl = async (path: string) => {
-  const response = await fetch(path);
-  const blob = await response.blob();
-
-  return new Promise<string>((resolve, reject) => {
+const blobToBase64 = async (blob: Blob) =>
+  new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
-    reader.onloadend = () => resolve(String(reader.result));
+    reader.onloadend = () => {
+      const result = String(reader.result);
+      resolve(result.includes(",") ? result.split(",")[1] : result);
+    };
     reader.onerror = reject;
     reader.readAsDataURL(blob);
   });
-};
-
-const addWrappedText = (
-  doc: jsPDF,
-  text: string,
-  x: number,
-  y: number,
-  maxWidth: number,
-) => {
-  const lines = doc.splitTextToSize(text || "Não informado", maxWidth);
-  doc.text(lines, x, y);
-  return y + lines.length * 6;
-};
-
-const ensurePageSpace = (doc: jsPDF, y: number, requiredSpace = 28) => {
-  if (y + requiredSpace <= 280) {
-    return y;
-  }
-
-  doc.addPage();
-  return 20;
-};
-
-const generatePatientPdf = async (form: PatientFormValues, formId: string) => {
-  const doc = new jsPDF();
-  let y = 18;
-
-  try {
-    const logo = await loadImageAsDataUrl("/favicon.png");
-    doc.addImage(logo, "PNG", 87, y, 36, 36);
-    y += 46;
-  } catch {
-    y += 8;
-  }
-
-  doc.setTextColor(35, 28, 23);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(18);
-  doc.text("Ficha do Paciente", 105, y, { align: "center" });
-  y += 8;
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(10);
-  doc.text(`Registro: ${formId}`, 105, y, { align: "center" });
-  y += 14;
-
-  const addSection = (title: string, rows: Array<[string, string]>) => {
-    y = ensurePageSpace(doc, y, 34);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(13);
-    doc.setTextColor(142, 98, 55);
-    doc.text(title, 20, y);
-    y += 8;
-
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(10);
-    doc.setTextColor(65, 57, 50);
-
-    rows.forEach(([label, value]) => {
-      y = ensurePageSpace(doc, y, 18);
-      y = addWrappedText(doc, `${label}: ${value || "Não informado"}`, 20, y, 170);
-      y += 3;
-    });
-
-    y += 5;
-  };
-
-  addSection("Dados pessoais", [
-    ["Nome", form.nome],
-    ["Telefone", form.telefone],
-    ["Email", form.email],
-    ["Profissão", form.profissao],
-    ["Idade", form.idade],
-    ["Data de nascimento", form.nascimento],
-    ["Sexo", form.sexo],
-  ]);
-
-  addSection("Endereço", [
-    ["Endereço", form.endereco],
-    ["Bairro", form.bairro],
-    ["CEP", form.cep],
-    ["Cidade", form.cidade],
-    ["Estado", form.estado],
-  ]);
-
-  addSection("Motivo da consulta", [
-    ["Motivo", form.motivo],
-    ["Indicado por", form.indicadoPor],
-    ["História clínica", form.historia],
-    [
-      "Condições",
-      form.condicoes.length ? form.condicoes.join(", ") : "Nenhuma marcada",
-    ],
-  ]);
-
-  addSection(
-    "Dores e sintomas",
-    painQuestions.map((question) => [question, form.dores[question]]),
-  );
-
-  addSection("Consentimento", [
-    [
-      "LGPD",
-      "Paciente autorizou o envio e armazenamento dos dados para fins de atendimento odontológico.",
-    ],
-  ]);
-
-  return doc.output("blob");
-};
 
 const PatientForm = () => {
   const [currentStep, setCurrentStep] = useState(0);
@@ -358,6 +294,15 @@ const PatientForm = () => {
         ...current.dores,
         [question]: value,
       },
+    }));
+  };
+
+  const updateMedicationUse = (value: string) => {
+    setForm((current) => ({
+      ...current,
+      usaMedicacao: value,
+      medicacaoDescricao:
+        value === "Sim" ? current.medicacaoDescricao : "",
     }));
   };
 
@@ -409,11 +354,10 @@ const PatientForm = () => {
 
     const formId = crypto.randomUUID();
     const fileName = `ficha-${sanitizeFilePart(form.nome)}-${formId}.pdf`;
-    const pdfPath = `${formId}/${fileName}`;
 
     try {
       const pdfBlob = await generatePatientPdf(form, formId);
-      const payload = getPatientFormPayload(form, formId, pdfPath);
+      const payload = getPatientFormPayload(form, formId);
 
       const { error: insertError } = await supabase
         .from("patient_forms")
@@ -423,15 +367,22 @@ const PatientForm = () => {
         throw insertError;
       }
 
-      const { error: uploadError } = await supabase.storage
-        .from(PDF_BUCKET)
-        .upload(pdfPath, pdfBlob, {
-          contentType: "application/pdf",
-          upsert: false,
-        });
+      const pdfBase64 = await blobToBase64(pdfBlob);
+      const { error: emailError } = await supabase.functions.invoke(
+        "send-patient-form-email",
+        {
+          body: {
+            form: payload,
+            pdfBase64,
+            pdfFileName: fileName,
+          },
+        },
+      );
 
-      if (uploadError) {
-        throw uploadError;
+      if (emailError) {
+        throw new Error(
+          `Ficha salva, mas não foi possível enviar o email: ${emailError.message}`,
+        );
       }
 
       setSubmitStatus({
@@ -495,31 +446,147 @@ const PatientForm = () => {
         >
           {currentStep === 0 && (
             <FormStep title="Dados pessoais">
-              <Input label="Nome" required placeholder="Digite seu nome" value={form.nome} onChange={(value) => updateField("nome", value)} />
-              <Input label="Telefone" required placeholder="Digite seu telefone" value={form.telefone} onChange={(value) => updateField("telefone", value)} />
-              <Input label="Email" required type="email" placeholder="Digite seu melhor email" value={form.email} onChange={(value) => updateField("email", value)} />
-              <Input label="Profissão" required placeholder="Digite sua profissão" value={form.profissao} onChange={(value) => updateField("profissao", value)} />
-              <Input label="Idade" required type="number" placeholder="Digite sua idade" value={form.idade} onChange={(value) => updateField("idade", value)} />
-              <Input label="Data de nascimento" required placeholder="dd/mm/aaaa" value={form.nascimento} onChange={(value) => updateField("nascimento", formatBirthDate(value))} />
-              <GenderSelect value={form.sexo} onChange={(value) => updateField("sexo", value)} />
+              <Input
+                label="Nome"
+                required
+                placeholder="Digite seu nome completo"
+                value={form.nome}
+                onChange={(value) => updateField("nome", value)}
+              />
+              <Input
+                label="CPF"
+                required
+                placeholder="000.000.000-00"
+                value={form.cpf}
+                onChange={(value) => updateField("cpf", formatCpf(value))}
+              />
+              <Input
+                label="Telefone"
+                required
+                placeholder="Digite seu telefone"
+                value={form.telefone}
+                onChange={(value) => updateField("telefone", value)}
+              />
+              <Input
+                label="Email"
+                required
+                type="email"
+                placeholder="Digite seu melhor email"
+                value={form.email}
+                onChange={(value) => updateField("email", value)}
+              />
+              <Input
+                label="Profissão"
+                required
+                placeholder="Digite sua profissão"
+                value={form.profissao}
+                onChange={(value) => updateField("profissao", value)}
+              />
+              <Input
+                label="Idade"
+                required
+                type="number"
+                placeholder="Digite sua idade"
+                value={form.idade}
+                onChange={(value) => updateField("idade", value)}
+              />
+              <Input
+                label="Data de nascimento"
+                required
+                placeholder="dd/mm/aaaa"
+                value={form.nascimento}
+                onChange={(value) =>
+                  updateField("nascimento", formatBirthDate(value))
+                }
+              />
+              <GenderSelect
+                value={form.sexo}
+                onChange={(value) => updateField("sexo", value)}
+              />
             </FormStep>
           )}
 
           {currentStep === 1 && (
             <FormStep title="Endereço">
-              <Input label="Endereço" required placeholder="Rua, número e complemento" value={form.endereco} onChange={(value) => updateField("endereco", value)} />
-              <Input label="Bairro" required placeholder="Digite seu bairro" value={form.bairro} onChange={(value) => updateField("bairro", value)} />
-              <Input label="CEP" required placeholder="Digite seu CEP" value={form.cep} onChange={(value) => updateField("cep", value)} />
-              <Input label="Cidade" required placeholder="Digite sua cidade" value={form.cidade} onChange={(value) => updateField("cidade", value)} />
-              <Input label="Estado" required placeholder="UF" value={form.estado} onChange={(value) => updateField("estado", value)} />
+              <Input
+                label="Endereço"
+                required
+                placeholder="Rua, número e complemento"
+                value={form.endereco}
+                onChange={(value) => updateField("endereco", value)}
+              />
+              <Input
+                label="Bairro"
+                required
+                placeholder="Digite seu bairro"
+                value={form.bairro}
+                onChange={(value) => updateField("bairro", value)}
+              />
+              <Input
+                label="CEP"
+                required
+                placeholder="Digite seu CEP"
+                value={form.cep}
+                onChange={(value) => updateField("cep", value)}
+              />
+              <Input
+                label="Cidade"
+                required
+                placeholder="Digite sua cidade"
+                value={form.cidade}
+                onChange={(value) => updateField("cidade", value)}
+              />
+              <Input
+                label="Estado"
+                required
+                placeholder="UF"
+                value={form.estado}
+                onChange={(value) => updateField("estado", value)}
+              />
             </FormStep>
           )}
 
           {currentStep === 2 && (
             <FormStep title="Motivo da consulta">
-              <Input label="Motivo da consulta" required placeholder="Digite o motivo da consulta" value={form.motivo} onChange={(value) => updateField("motivo", value)} />
-              <Input label="Foi indicado por algum profissional?" placeholder="Digite o nome do profissional" value={form.indicadoPor} onChange={(value) => updateField("indicadoPor", value)} />
-              <Textarea label="Conte um pouco da sua história clínica" required placeholder="Sua resposta" value={form.historia} onChange={(value) => updateField("historia", value)} />
+              <Input
+                label="Motivo da consulta"
+                required
+                placeholder="Digite o motivo da consulta"
+                value={form.motivo}
+                onChange={(value) => updateField("motivo", value)}
+              />
+              <Input
+                label="Foi indicado por algum profissional?"
+                placeholder="Digite o nome do profissional"
+                value={form.indicadoPor}
+                onChange={(value) => updateField("indicadoPor", value)}
+              />
+              <Textarea
+                label="Conte um pouco da sua história clínica"
+                required
+                placeholder="Sua resposta"
+                value={form.historia}
+                onChange={(value) => updateField("historia", value)}
+              />
+
+              <Select
+                label="Está tomando alguma medicação?"
+                required
+                value={form.usaMedicacao}
+                onChange={updateMedicationUse}
+              />
+
+              {form.usaMedicacao === "Sim" && (
+                <Input
+                  label="Qual medicação?"
+                  required
+                  placeholder="Digite o nome da medicação"
+                  value={form.medicacaoDescricao}
+                  onChange={(value) =>
+                    updateField("medicacaoDescricao", value)
+                  }
+                />
+              )}
 
               <div>
                 <p className="mb-4 font-medium text-primary">

@@ -22,7 +22,7 @@ const CtaSection = () => {
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <a
-              href="https://wa.me/5582999999999"
+              href="https://wa.me/+5582987238808"
               target="_blank"
               rel="noopener noreferrer"
               className="bg-background text-foreground px-10 py-4 rounded-full font-medium hover:shadow-elegant transition-all duration-300 hover:-translate-y-0.5"
