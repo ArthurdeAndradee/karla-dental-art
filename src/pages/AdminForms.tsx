@@ -5,8 +5,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import type { Session } from "@supabase/supabase-js";
-import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+import { clinicApi, ClinicApiError, getClinicSession, loginClinic, logoutClinic, type ClinicSession } from "@/lib/clinicApi";
 import {
   generatePatientPdf,
   type PatientPdfValues,
@@ -38,10 +37,12 @@ type PatientFormRecord = {
   consentimento_lgpd: boolean;
   consentimento_lgpd_em: string | null;
   pdf_path: string | null;
+  email_status?: string;
 };
 
 const AdminForms = () => {
-  const [session, setSession] = useState<Session | null>(null);
+  const [session, setSession] = useState<ClinicSession | null>(null);
+  const [resendingFormId, setResendingFormId] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [forms, setForms] = useState<PatientFormRecord[]>([]);
@@ -73,23 +74,13 @@ const AdminForms = () => {
   }, [forms, search]);
 
   useEffect(() => {
-    if (!supabase) {
-      setIsLoadingSession(false);
-      return;
-    }
-
-    supabase.auth.getSession().then(({ data }) => {
+    getClinicSession().then((data) => {
       setSession(data.session);
+    }).catch((error) => {
+      setMessage({ type: "error", text: getErrorMessage(error) });
+    }).finally(() => {
       setIsLoadingSession(false);
     });
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, currentSession) => {
-      setSession(currentSession);
-    });
-
-    return () => subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
@@ -103,66 +94,53 @@ const AdminForms = () => {
   }, [session]);
 
   const fetchForms = async () => {
-    if (!supabase) {
-      return;
-    }
-
     setIsLoadingForms(true);
     setMessage(null);
 
-    const { data, error } = await supabase
-      .from("patient_forms")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (error) {
-      setMessage({
-        type: "error",
-        text: error.message,
-      });
-      setForms([]);
-    } else {
-      const records = (data ?? []) as PatientFormRecord[];
+    try {
+      const { forms: records } = await clinicApi<{ forms: PatientFormRecord[] }>("forms");
       setForms(records);
-      setSelectedForm((current) => current ?? records[0] ?? null);
+      setSelectedForm((current) => records.find((form) => form.id === current?.id) ?? records[0] ?? null);
+    } catch (error) {
+      if (error instanceof ClinicApiError && error.status === 401) setSession(null);
+      setMessage({ type: "error", text: getErrorMessage(error) });
+      setForms([]);
+      setSelectedForm(null);
+    } finally {
+      setIsLoadingForms(false);
     }
-
-    setIsLoadingForms(false);
   };
 
   const handleLogin = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (!supabase) {
-      return;
-    }
-
     setIsSubmittingLogin(true);
     setMessage(null);
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-
-    if (error) {
+    try {
+      await getClinicSession();
+      const data = await loginClinic(email, password);
+      setSession(data.session);
+      setPassword("");
+    } catch (error) {
       setMessage({
         type: "error",
-        text: "Não foi possível entrar. Confira email e senha.",
+        text: getErrorMessage(error),
       });
+    } finally {
+      setIsSubmittingLogin(false);
     }
-
-    setIsSubmittingLogin(false);
   };
 
   const handleLogout = async () => {
-    if (!supabase) {
-      return;
+    try {
+      await logoutClinic();
+      setSession(null);
+      setForms([]);
+      setSelectedForm(null);
+    } catch (error) {
+      setMessage({ type: "error", text: getErrorMessage(error) });
     }
-
-    await supabase.auth.signOut();
-    setForms([]);
-    setSelectedForm(null);
   };
 
   const handleDownloadPdf = async (form: PatientFormRecord) => {
@@ -188,10 +166,6 @@ const AdminForms = () => {
   };
 
   const handleDeleteForm = async (form: PatientFormRecord) => {
-    if (!supabase) {
-      return;
-    }
-
     const confirmed = window.confirm(
       `Tem certeza que deseja apagar a ficha de ${form.nome}? Essa ação não pode ser desfeita.`,
     );
@@ -203,15 +177,13 @@ const AdminForms = () => {
     setDeletingFormId(form.id);
     setMessage(null);
 
-    const { error } = await supabase
-      .from("patient_forms")
-      .delete()
-      .eq("id", form.id);
-
-    if (error) {
+    try {
+      await clinicApi("delete", { id: form.id });
+    } catch (error) {
+      if (error instanceof ClinicApiError && error.status === 401) setSession(null);
       setMessage({
         type: "error",
-        text: error.message,
+        text: getErrorMessage(error),
       });
       setDeletingFormId(null);
       return;
@@ -233,16 +205,19 @@ const AdminForms = () => {
     setDeletingFormId(null);
   };
 
-  if (!isSupabaseConfigured) {
-    return (
-      <AdminShell>
-        <StatusMessage
-          type="error"
-          text="Supabase ainda não foi configurado. Preencha VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY no arquivo .env."
-        />
-      </AdminShell>
-    );
-  }
+  const handleResendEmail = async (form: PatientFormRecord) => {
+    setResendingFormId(form.id);
+    try {
+      const result = await clinicApi<{ emailSent: boolean }>("resend", { id: form.id });
+      await fetchForms();
+      setMessage({ type: result.emailSent ? "success" : "error", text: result.emailSent ? "Email enviado com sucesso." : "A ficha está salva, mas o envio continua pendente. Confira a configuração do Resend." });
+    } catch (error) {
+      if (error instanceof ClinicApiError && error.status === 401) setSession(null);
+      setMessage({ type: "error", text: getErrorMessage(error) });
+    } finally {
+      setResendingFormId(null);
+    }
+  };
 
   if (isLoadingSession) {
     return (
@@ -397,6 +372,8 @@ const AdminForms = () => {
               isDeleting={deletingFormId === selectedForm.id}
               onDelete={handleDeleteForm}
               onDownloadPdf={handleDownloadPdf}
+              onResendEmail={handleResendEmail}
+              isResending={resendingFormId === selectedForm.id}
             />
           ) : (
             <p className="text-muted-foreground">
@@ -420,11 +397,15 @@ const FormDetails = ({
   isDeleting,
   onDelete,
   onDownloadPdf,
+  onResendEmail,
+  isResending,
 }: {
   form: PatientFormRecord;
   isDeleting: boolean;
   onDelete: (form: PatientFormRecord) => void;
   onDownloadPdf: (form: PatientFormRecord) => void;
+  onResendEmail: (form: PatientFormRecord) => void;
+  isResending: boolean;
 }) => (
   <div>
     <div className="mb-6 flex flex-col gap-4 border-b border-border pb-6 md:flex-row md:items-start md:justify-between">
@@ -438,6 +419,11 @@ const FormDetails = ({
       </div>
 
       <div className="flex flex-wrap gap-3">
+        {(form.email_status === "failed" || form.email_status === "pending") && (
+          <button type="button" disabled={isResending || isDeleting} onClick={() => onResendEmail(form)} className="rounded-xl border border-accent px-5 py-3 font-semibold text-primary disabled:opacity-70">
+            {isResending ? "Enviando..." : "Reenviar email pendente"}
+          </button>
+        )}
         <button
           type="button"
           onClick={() => onDownloadPdf(form)}

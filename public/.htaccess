@@ -1,3 +1,13 @@
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header onsuccess unset Cache-Control
+    Header always set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+    Header always set Pragma "no-cache"
+    Header onsuccess unset Expires
+    Header always unset Expires
+  </FilesMatch>
+</IfModule>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /

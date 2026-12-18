@@ -1,0 +1,4 @@
+Options -Indexes
+<FilesMatch "\.(sql|json|log|bak|zip|env)$">
+  Require all denied
+</FilesMatch>

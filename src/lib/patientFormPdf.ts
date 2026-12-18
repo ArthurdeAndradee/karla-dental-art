@@ -110,7 +110,7 @@ export const generatePatientPdf = async (
   };
 
   addSection("Dados pessoais", [
-    ["Nome", form.nome],
+    ["Nome completo", form.nome],
     ["CPF", form.cpf ?? ""],
     ["Telefone", form.telefone],
     ["Email", form.email],

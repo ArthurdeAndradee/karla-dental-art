@@ -1,5 +1,5 @@
-import { useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { isSupabaseConfigured, supabase } from "@/lib/supabase";
+import { useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { clinicApi } from "@/lib/clinicApi";
 import { generatePatientPdf } from "@/lib/patientFormPdf";
 
 const steps = ["Dados", "Endereço", "Consulta", "Dores"];
@@ -191,15 +191,6 @@ const formatCpf = (value: string) => {
   )}-${digits.slice(9)}`;
 };
 
-const sanitizeFilePart = (value: string) =>
-  value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 48) || "paciente";
-
 const getErrorMessage = (error: unknown) => {
   if (error instanceof Error) {
     return error.message;
@@ -260,6 +251,7 @@ const blobToBase64 = async (blob: Blob) =>
   });
 
 const PatientForm = () => {
+  const submissionId = useRef<string | null>(null);
   const [currentStep, setCurrentStep] = useState(0);
   const [form, setForm] = useState(initialForm);
   const [hasConsent, setHasConsent] = useState(false);
@@ -340,56 +332,32 @@ const PatientForm = () => {
       return;
     }
 
-    if (!isSupabaseConfigured || !supabase) {
-      setSubmitStatus({
-        type: "error",
-        message:
-          "Supabase ainda não foi configurado. Preencha VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY no arquivo .env.",
-      });
-      return;
-    }
-
     setIsSubmitting(true);
     setSubmitStatus(null);
 
-    const formId = crypto.randomUUID();
-    const fileName = `ficha-${sanitizeFilePart(form.nome)}-${formId}.pdf`;
+    const formId = submissionId.current ?? crypto.randomUUID();
+    submissionId.current = formId;
 
     try {
       const pdfBlob = await generatePatientPdf(form, formId);
       const payload = getPatientFormPayload(form, formId);
 
-      const { error: insertError } = await supabase
-        .from("patient_forms")
-        .insert(payload);
-
-      if (insertError) {
-        throw insertError;
-      }
-
       const pdfBase64 = await blobToBase64(pdfBlob);
-      const { error: emailError } = await supabase.functions.invoke(
-        "send-patient-form-email",
-        {
-          body: {
-            form: payload,
-            pdfBase64,
-            pdfFileName: fileName,
-          },
-        },
-      );
-
-      if (emailError) {
-        throw new Error(
-          `Ficha salva, mas não foi possível enviar o email: ${emailError.message}`,
-        );
-      }
+      const result = await clinicApi<{ emailSent: boolean; alreadyReceived?: boolean }>("submit", {
+        form: payload,
+        pdfBase64,
+      });
 
       setSubmitStatus({
         type: "success",
-        message: "Ficha enviada com sucesso.",
+        message: result.alreadyReceived
+          ? "Essa ficha já foi recebida pela clínica. Não é necessário reenviar."
+          : result.emailSent
+          ? "Ficha enviada com sucesso."
+          : "Ficha recebida pela clínica. O email está pendente, mas seus dados foram salvos. Não é necessário reenviar.",
       });
       setForm(initialForm);
+      submissionId.current = null;
       setHasConsent(false);
       setCurrentStep(0);
     } catch (error) {

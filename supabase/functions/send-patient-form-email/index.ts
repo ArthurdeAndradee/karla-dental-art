@@ -143,7 +143,7 @@ const getEmailHtml = (
 
       <h2 style="font-size: 16px; margin-top: 24px;">Dados pessoais</h2>
       ${getRows([
-        ["Nome", form.nome],
+        ["Nome completo", form.nome],
         ["CPF", form.cpf],
         ["Telefone", form.telefone],
         ["Email", form.email],
@@ -151,6 +151,15 @@ const getEmailHtml = (
         ["Idade", form.idade],
         ["Data de nascimento", form.nascimento],
         ["Sexo", form.sexo],
+      ])}
+
+      <h2 style="font-size: 16px; margin-top: 24px;">Endereço</h2>
+      ${getRows([
+        ["Endereço", form.endereco],
+        ["Bairro", form.bairro],
+        ["CEP", form.cep],
+        ["Cidade", form.cidade],
+        ["Estado", form.estado],
       ])}
 
       <h2 style="font-size: 16px; margin-top: 24px;">Consulta</h2>

@@ -11,7 +11,52 @@ node_modules
 dist
 dist-ssr
 .env
+.env.*
+!.env.example
+!.env.*.example
 *.local
+hostgator/private/config.php
+hostgator/backups/
+hostgator/private/backups/
+hostgator/migration-data/
+supabase/.temp/
+test-results/
+playwright-report/
+drakarla-hostgator-migracao.zip
+
+# Generated packages, documents and temporary files
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.rar
+/tmp/
+/output/
+__pycache__/
+*.py[cod]
+
+# Patient exports, database backups and private credentials
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.jsonl
+*.dump
+*.sql.gz
+*.sqlite
+*.sqlite3
+*.db
+*.bak
+*.backup
+ficha-*.pdf
+fichas-*.sql
+patient-forms-*.json
+wp-config.php
+*.pem
+*.key
+*.p12
+*.pfx
 
 # Editor directories and files
 .vscode/*
